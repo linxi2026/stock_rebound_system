@@ -73,7 +73,7 @@ def daily_data(symbol, size, adjust):
 
 def fetch(job):
     """用未复权价和除权参考昨收判板，沪深主板成交量从手换算为股。"""
-    code, symbol, start, end, size = job
+    code, symbol, start, end, size, trading_days = job
     try:
         data = daily_data(symbol, size, "none")
         records = data["day"]
@@ -82,7 +82,8 @@ def fetch(job):
         bars = []
         for previous, row in zip(records, records[1:]):
             day = row[0]
-            if not start < day <= end:
+            # 停牌股按根数返回的日线可能早于本轮交易日窗口。
+            if day not in trading_days or not start < day <= end:
                 continue
             o, c, h, low, hands = map(float, row[1:6])
             if hands == 0:
@@ -118,6 +119,7 @@ def update(progress):
     if len(days) < 30:
         raise ValueError("腾讯返回的交易日不足 30 天，请稍后重新更新")
     end = days[-1]
+    trading_days = frozenset(days)
     base = ""
     if DB_PATH.is_file():
         with duckdb.connect(str(DB_PATH), read_only=True) as history:
@@ -131,7 +133,7 @@ def update(progress):
             if start < end:
                 # 多读两根日 K，覆盖前收及未收盘时可能返回的当日日线。
                 size = sum(d > start for d in days) + 2
-                jobs.append((code, exchange + code, start, end, size))
+                jobs.append((code, exchange + code, start, end, size, trading_days))
         total = len(jobs)
         failed = 0
         first_error = ""
