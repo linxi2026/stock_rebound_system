@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>拾势 · 主板反包选股</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand"><span class="logo"><i></i><i></i><i></i></span>拾势</div>
+    <div class="spacer"></div>
+    <button id="guide" class="plain"><span class="info">?</span> 选股规则</button>
+    <button id="update" class="primary"><span class="rotate">↻</span> 更新行情</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="heading">
+    <div>
+      <h1 id="title">反包前选股</h1>
+      <div class="subtitle"><span>沪深主板 · 10cm</span><span id="coverage"></span><button id="missing" hidden></button></div>
+    </div>
+    <div class="datebox">
+      <button id="older" aria-label="上一交易日">‹</button>
+      <label><span class="calendar"></span><select aria-label="交易日期" id="date"></select></label>
+      <button id="newer" aria-label="下一交易日">›</button>
+    </div>
+  </section>
+  <div id="notice" role="status" hidden></div>
+  <div id="models"></div>
+  <section class="workspace">
+    <div class="panel results">
+      <div class="panelTitle">
+        <h2 id="listTitle">候选股票</h2><span id="total"></span>
+        <div class="spacer"></div>
+        <button id="reset" hidden>全部模型</button>
+        <button id="export" class="plain"><span class="download">↓</span> 导出 CSV</button>
+      </div>
+      <div class="filters">
+        <label class="search"><i></i><input type="search" id="search" placeholder="搜索名称或代码" autocomplete="off"></label>
+        <select id="signal" aria-label="筛选信号">
+          <option value="">全部信号</option><option value="B1">B1 止稳</option><option value="W">W 观察</option>
+        </select>
+        <select id="sort" aria-label="选择排序">
+          <option value="score">止稳分 ↓</option><option value="volume">量比 ↑</option><option value="days">调整天数 ↑</option>
+        </select>
+      </div>
+      <div class="tableWrap">
+        <table><thead><tr><th>股票</th><th>收盘价</th><th>形态</th><th>调整</th><th>止稳分</th><th>信号</th></tr></thead><tbody id="table"></tbody></table>
+        <div id="empty" role="status">正在读取本地行情…</div>
+      </div>
+      <div class="legend"><span class="badge">B1</span> 止稳候选　<span class="badge W">W</span> 继续观察</div>
+    </div>
+    <div class="panel detail">
+      <div id="placeholder">选中股票后可查看走势和入选依据</div>
+      <div id="content" hidden>
+        <div class="stock" id="stock"></div>
+        <div id="matchTabs"></div>
+        <div id="ma"></div>
+        <div id="plot"><canvas id="chart" aria-label="最近30个交易日的日K线和成交量"></canvas><div id="tooltip" hidden></div></div>
+        <div class="levels" id="levels"></div>
+        <div class="explain" id="explain"></div>
+      </div>
+    </div>
+  </section>
+  <footer id="foot"></footer>
+</main>
+<dialog><div class="panelTitle"><h2 id="dialogTitle"></h2><button id="dismiss" aria-label="关闭">×</button></div><div id="dialogText"></div></dialog>
+</body>
+</html>
